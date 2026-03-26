@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SuperBrandMall - AI Platform</title>
+
+    <!-- 外部依赖库 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+
+    <!-- Tailwind 主题配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#7B61FF',
+                        neutral: '#F5F7FA',
+                        dark: '#1D2129',
+                        light: '#FFFFFF',
+                        gray: '#C9CDD4',
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                },
+            }
+        }
+    </script>
+
+    <!-- 自定义工具类样式 -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto { content-visibility: auto; }
+            .chat-bubble-user { @apply bg-primary text-white rounded-l-2xl rounded-tr-2xl; }
+            .chat-bubble-bot { @apply bg-white text-dark rounded-r-2xl rounded-tl-2xl; }
+            .sidebar-item { @apply flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-primary/10 transition-all cursor-pointer; }
+            .btn-gradient { @apply bg-gradient-to-r from-primary to-secondary text-white font-medium rounded-full px-6 py-2 hover:shadow-lg transition-all; }
+            .lang-toggle { @apply relative w-16 h-8 rounded-full bg-gradient-to-r from-primary/20 to-secondary/20 cursor-pointer transition-all; }
+            .lang-toggle-circle { @apply absolute top-1 left-1 w-6 h-6 rounded-full bg-white shadow-md transition-all duration-300 flex items-center justify-center text-xs font-bold; }
+            .lang-toggle.active .lang-toggle-circle { @apply left-9; }
+        }
+    </style>
+</head>
+
+<body class="font-inter bg-neutral min-h-screen flex flex-col">
+
+<!-- ==========================================
+     顶部导航栏
+     包含：Logo、导航菜单、语言切换、登录按钮
+   ========================================== -->
+<header class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+
+        <!-- 品牌区域 -->
+        <div class="flex items-center gap-2">
+            <div class="w-10 h-10 rounded-lg bg-gradient-to-r from-primary to-secondary flex items-center justify-center">
+                <i class="fa fa-comments text-white text-xl"></i>
+            </div>
+            <div>
+                <h1 class="text-[clamp(1.2rem,2vw,1.5rem)] font-bold text-dark">SuperBrandMall</h1>
+                <p class="text-xs text-gray" data-lang="zh">AI智能品牌沟通平台</p>
+                <p class="text-xs text-gray hidden" data-lang="en">AI-Powered Brand Communication</p>
+            </div>
+        </div>
+
+        <!-- 桌面端导航菜单 -->
+        <nav class="hidden md:flex items-center gap-8">
+            <a href="#" data-page="home" class="text-primary font-medium" data-lang="zh">首页</a>
+            <a href="#" data-page="home" class="text-primary font-medium hidden" data-lang="en">Home</a>
+            <a href="#" data-page="brand" class="text-dark hover:text-primary transition-colors" data-lang="zh">品牌中心</a>
+            <a href="#" data-page="brand" class="text-dark hover:text-primary transition-colors hidden" data-lang="en">Brands</a>
+            <a href="#" data-page="ai-service" class="text-dark hover:text-primary transition-colors" data-lang="zh">AI服务</a>
+            <a href="#" data-page="ai-service" class="text-dark hover:text-primary transition-colors hidden" data-lang="en">AI Services</a>
+            <a href="#" data-page="support" class="text-dark hover:text-primary transition-colors" data-lang="zh">帮助中心</a>
+            <a href="#" data-page="support" class="text-dark hover:text-primary transition-colors hidden" data-lang="en">Support</a>
+        </nav>
+
+        <!-- 语言切换 + 登录 -->
+        <div class="flex items-center gap-4">
+            <div id="langBtn" class="lang-toggle flex-shrink-0">
+                <div class="lang-toggle-circle">中</div>
+            </div>
+            <button data-page="login" class="btn-gradient hidden sm:flex items-center w-[140px] justify-center">
+                <i class="fa fa-user mr-2"></i>
+                <span data-lang="zh">登录/注册</span>
+                <span data-lang="en" class="hidden">Login</span>
+            </button>
+            <button class="md:hidden text-dark text-xl">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- ==========================================
+     主内容区域
+     左侧菜单 + 中间聊天 + 右侧辅助
+   ========================================== -->
+<main class="flex-1 container mx-auto px-4 py-6 flex flex-col lg:flex-row gap-6">
+
+    <!-- 左侧服务菜单 -->
+    <aside class="w-full lg:w-80 bg-white rounded-2xl shadow-sm p-5 h-fit">
+        <h2 class="text-lg font-bold text-dark mb-4 flex items-center" data-lang="zh">品牌服务中心</h2>
+        <h2 class="text-lg font-bold text-dark mb-4 flex items-center hidden" data-lang="en">Service Center</h2>
+        <div class="space-y-2">
+            <div data-page="ai-chat" class="sidebar-item bg-primary/10 text-primary">
+                <i class="fa fa-robot"></i>
+                <span data-lang="zh">AI智能客服</span>
+                <span data-lang="en" class="hidden">AI Assistant</span>
+            </div>
+            <!--            <div data-page="human-service" class="sidebar-item">-->
+            <!--                <i class="fa fa-headphones"></i>-->
+            <!--                <span data-lang="zh">人工客服</span>-->
+            <!--                <span data-lang="en" class="hidden">Human Support</span>-->
+            <!--            </div>-->
+            <div data-page="order" class="sidebar-item">
+                <i class="fa fa-file-text-o"></i>
+                <span data-lang="zh">订单咨询</span>
+                <span data-lang="en" class="hidden">Orders</span>
+            </div>
+            <div data-page="logistics" class="sidebar-item">
+                <i class="fa fa-truck"></i>
+                <span data-lang="zh">物流查询</span>
+                <span data-lang="en" class="hidden">Shipping</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 中间聊天窗口 -->
+    <section class="flex-1 flex flex-col bg-white rounded-2xl shadow-sm overflow-hidden">
+        <!-- 窗口头部 -->
+        <div class="p-4 border-b border-gray/30 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+                <i class="fa fa-robot text-primary"></i>
+            </div>
+            <div>
+                <h3 class="font-semibold text-dark" data-lang="zh">SuperAI 智能助手</h3>
+                <h3 class="font-semibold text-dark hidden" data-lang="en">SuperAI Assistant</h3>
+                <p class="text-xs text-green-500">
+                    <i class="fa fa-circle mr-1"></i>
+                    <span data-lang="zh">在线中</span>
+                    <span data-lang="en" class="hidden">Online</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- 聊天内容区 -->
+        <div id="chatBox" class="flex-1 p-5 overflow-y-auto space-y-6 h-[500px]">
+            <div class="flex gap-3 items-start">
+                <div class="w-8 h-8 rounded-full bg-primary/20 flex-shrink-0 flex items-center justify-center">
+                    <i class="fa fa-robot text-primary text-sm"></i>
+                </div>
+                <div class="chat-bubble-bot p-4 max-w-[80%] shadow-sm">
+                    <span data-lang="zh">您好！我是SuperBrandMall智能AI助手。</span>
+                    <span data-lang="en" class="hidden">Hello! I'm SuperAI Assistant.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 发送消息区域 -->
+        <div class="p-4 border-t border-gray/30">
+            <div class="flex items-center gap-3 bg-neutral rounded-xl p-2">
+                <div class="flex gap-4 px-2">
+                    <label class="cursor-pointer text-dark hover:text-primary">
+                        <i class="fa fa-image"></i>
+                        <input id="imgUpload" data-action="upload-image" type="file" accept="image/*" class="hidden">
+                    </label>
+                </div>
+                <input
+                        id="msgInput"
+                        placeholder="请输入消息..."
+                        class="flex-1 bg-transparent outline-none px-2"
+                        data-lang-placeholder='{"zh":"请输入消息...","en":"Type a message..."}'
+                >
+                <button id="sendBtn" data-action="send-message" class="btn-gradient">
+                    <i class="fa fa-paper-plane"></i>
+                    <span class="ml-2" data-lang="zh">发送</span>
+                    <span data-lang="en" class="hidden">Send</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 右侧辅助栏 -->
+    <aside class="w-full lg:w-80 bg-white rounded-2xl shadow-sm p-5">
+        <div class="mt-6 bg-gradient-to-r from-primary/10 to-secondary/10 rounded-xl p-4 text-center">
+            <h3 class="text-sm font-bold text-dark mb-2" data-lang="zh">需要人工协助？</h3>
+            <h3 class="text-sm font-bold text-dark mb-2 hidden" data-lang="en">Need Human Help?</h3>
+            <button data-page="contact-service" class="btn-gradient w-full">
+                <i class="fa fa-headphones mr-2"></i>
+                <span data-lang="zh">联系人工客服</span>
+                <span data-lang="en" class="hidden">Contact Support</span>
+            </button>
+        </div>
+    </aside>
+</main>
+
+<!-- ==========================================
+     核心 JS 功能模块
+     结构清晰、模块化、可长期维护
+   ========================================== -->
+<script>
+    // ==========================================
+    // 1. 全局配置（方便后期修改）
+    // ==========================================
+    const AI_CONFIG = {
+        API_URL: "https://ark.cn-beijing.volces.com/api/v3/chat/completions",
+        API_KEY: "5ace7707-6eb8-4d64-aa31-99174c09e212",
+        MODEL: "doubao-lite-32k-240828"
+    };
+
+    // ==========================================
+    // 2. DOM 元素获取（统一管理）
+    // ==========================================
+    const chatBox = document.getElementById("chatBox");
+    const msgInput = document.getElementById("msgInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const imgUpload = document.getElementById("imgUpload");
+    const langBtn = document.getElementById("langBtn");
+    let isChinese = true;
+
+    // ==========================================
+    // 3. 工具函数
+    // ==========================================
+    function scrollToBottom() {
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // ==========================================
+    // 4. 聊天 UI 渲染函数
+    // ==========================================
+    function addUserMessage(text) {
+        const div = document.createElement("div");
+        div.className = "flex justify-end gap-3 items-start";
+        div.innerHTML = `
+                <div class="chat-bubble-user p-4 max-w-[80%] shadow-sm">${text}</div>
+                <div class="w-8 h-8 rounded-full bg-gray flex items-center justify-center"><i class="fa fa-user text-white"></i></div>
+            `;
+        chatBox.appendChild(div);
+        scrollToBottom();
+    }
+
+    function addUserImage(src) {
+        const div = document.createElement("div");
+        div.className = "flex justify-end gap-3 items-start";
+        div.innerHTML = `
+                <div class="chat-bubble-user p-2 max-w-[80%]"><img src="${src}" class="max-h-60 rounded-lg"></div>
+                <div class="w-8 h-8 rounded-full bg-gray flex items-center justify-center"><i class="fa fa-user text-white"></i></div>
+            `;
+        chatBox.appendChild(div);
+        scrollToBottom();
+    }
+
+    function showLoading() {
+        const div = document.createElement("div");
+        div.className = "loading-box flex gap-3 items-start";
+        div.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center"><i class="fa fa-robot text-primary"></i></div>
+                <div class="flex gap-1 h-10 items-center">
+                    <span class="w-2 h-2 bg-primary rounded-full animate-bounce"></span>
+                    <span class="w-2 h-2 bg-primary rounded-full animate-bounce" style="animation-delay:.2s"></span>
+                    <span class="w-2 h-2 bg-primary rounded-full animate-bounce" style="animation-delay:.4s"></span>
+                </div>
+            `;
+        chatBox.appendChild(div);
+        scrollToBottom();
+        return div;
+    }
+
+    function addBotMessage(text) {
+        document.querySelector(".loading-box")?.remove();
+        const div = document.createElement("div");
+        div.className = "flex gap-3 items-start";
+        div.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center"><i class="fa fa-robot text-primary"></i></div>
+                <div class="chat-bubble-bot p-4 max-w-[80%] shadow-sm">${text}</div>
+            `;
+        chatBox.appendChild(div);
+        scrollToBottom();
+    }
+
+    // ==========================================
+    // 5. AI 回复逻辑（模拟回复，无跨域）
+    // ==========================================
+    async function getAIResponse(userMessage) {
+        try {
+            const res = await fetch("/api/ai", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: userMessage }),
+            });
+
+            const data = await res.json();
+            return data.reply || (isChinese ? "AI 服务暂时不可用" : "AI service unavailable");
+        } catch (err) {
+            return isChinese ? "网络异常，请稍后重试" : "Network error, please try again later";
+        }
+    }
+
+    // ==========================================
+    // 6. 发送消息主逻辑
+    // ==========================================
+    async function sendMessage() {
+        const text = msgInput.value.trim();
+        if (!text) return;
+        addUserMessage(text);
+        msgInput.value = "";
+        showLoading();
+        const reply = await getAIResponse(text);
+        addBotMessage(reply);
+    }
+
+    // ==========================================
+    // 7. 语言切换功能
+    // ==========================================
+    langBtn.addEventListener("click", e => {
+        isChinese = !isChinese;
+        e.currentTarget.classList.toggle("active");
+        e.currentTarget.querySelector(".lang-toggle-circle").textContent = isChinese ? "中" : "EN";
+
+        // 全局同步所有页面语言（包括人工客服页面）
+        syncAllLanguage();
+    });
+
+    // 全局统一语言同步函数
+    function syncAllLanguage() {
+        // 切换所有文字
+        document.querySelectorAll("[data-lang]").forEach(el => {
+            const lang = el.getAttribute("data-lang");
+            el.classList.toggle("hidden", lang !== (isChinese ? "zh" : "en"));
+        });
+
+        // 切换所有输入框提示文字
+        document.querySelectorAll("[data-lang-placeholder]").forEach(el => {
+            try {
+                const map = JSON.parse(el.getAttribute("data-lang-placeholder"));
+                el.placeholder = isChinese ? map.zh : map.en;
+            } catch (e) {}
+        });
+    }
+
+    // ==========================================
+    // 8. 事件绑定
+    // ==========================================
+    sendBtn.addEventListener("click", sendMessage);
+    msgInput.addEventListener("keydown", e => e.key === "Enter" && sendMessage());
+
+    // 图片上传预览
+    imgUpload.addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+            addUserImage(reader.result);
+            showLoading();
+            setTimeout(() => addBotMessage(isChinese ? "图片已收到，暂不支持识图" : "Image received."), 1000);
+        };
+        reader.readAsDataURL(file);
+        imgUpload.value = "";
+    });
+
+    // ==========================================
+    // 9. 统一页面路由（所有按钮跳转预留）
+    // ==========================================
+    function navigateTo(page) {
+        console.log("即将跳转页面：", page);
+        // 后期在这里写真实跳转逻辑：window.location.href = `/${page}.html`
+    }
+
+    // 绑定所有带 data-page 属性的按钮
+    document.querySelectorAll("[data-page]").forEach(el => {
+        el.addEventListener("click", () => navigateTo(el.dataset.page));
+    });
+
+
+
+
+
+
+    // ==========================================
+    // 登录模块（假登录 | 自动弹出 | 主题统一）
+    // 账户密码你自己改：account / password
+    // ==========================================
+    const LOGIN_CONFIG = {
+        username: "123",   // 你自己改账号
+        password: "123",  // 你自己改密码
+    };
+
+    let isLogin = false; // 登录状态
+
+    // 打开登录弹窗
+    function openLoginModal() {
+        const modal = document.createElement("div");
+        modal.id = "loginModal";
+        modal.className = "fixed inset-0 bg-black/50 flex items-center justify-center z-50";
+        modal.innerHTML = `
+    <!-- 登录弹窗独立翻译按钮 -->
+
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-8">
+      <h2 class="text-xl font-bold text-center mb-6" data-lang="zh">账号登录</h2>
+      <h2 class="text-xl font-bold text-center mb-6 hidden" data-lang="en">Login</h2>
+      <div class="flex justify-center mb-4">
+         <button id="modalLangBtn" class="px-3 py-1 border rounded-full text-sm">中 / EN</button>
+      </div>
+
+      <div class="mb-3">
+        <label class="text-sm font-medium" data-lang="zh">账号</label>
+        <label class="text-sm font-medium hidden" data-lang="en">Username</label>
+        <input id="loginUser" type="text"  placeholder="请输入账号"  data-lang-placeholder='{"zh":"请输入账号","en":"Enter username"}' class="w-full border rounded-lg px-4 py-2 mt-1 outline-primary">
+      </div>
+
+      <div class="mb-5">
+        <label class="text-sm font-medium" data-lang="zh">密码</label>
+        <label class="text-sm font-medium hidden" data-lang="en">Password</label>
+        <input id="loginPwd" type="password" placeholder="请输入密码" data-lang-placeholder='{"zh":"请输入密码","en":"Enter password"}'class="w-full border rounded-lg px-4 py-2 mt-1 outline-primary"
+      </div>
+
+      <div class="flex w-1/2 mx-auto mt-7">
+
+        <button id="submitLoginBtn" class="flex-1 btn-gradient">登录</button>
+      </div>
+    </div>
+  `;
+        document.body.appendChild(modal);
+        syncAllLanguage();
+        modal.querySelector("#modalLangBtn").addEventListener("click", function () {
+            // 👇 把原来的两行 isChinese = !isChinese; syncAllLanguage(); 换成下面这段
+            modal.isChineseModal = !modal.isChineseModal;
+            let currentIsChinese = modal.isChineseModal ?? true;
+
+            // 只修改弹窗内的文字
+            modal.querySelectorAll("[data-lang]").forEach(el => {
+                if (el.getAttribute("data-lang") === "zh") {
+                    el.classList.toggle("hidden", !currentIsChinese);
+                }
+                if (el.getAttribute("data-lang") === "en") {
+                    el.classList.toggle("hidden", currentIsChinese);
+                }
+            });
+
+            // 只修改弹窗内的输入框提示
+            modal.querySelectorAll("[data-lang-placeholder]").forEach(el => {
+                const map = JSON.parse(el.getAttribute("data-lang-placeholder"));
+                el.placeholder = currentIsChinese ? map.zh : map.en;
+            });
+        });
+
+
+        // 登录
+        modal.querySelector("#submitLoginBtn").onclick = () => {
+            const u = modal.querySelector("#loginUser").value;
+            const p = modal.querySelector("#loginPwd").value;
+            if (u === LOGIN_CONFIG.username && p === LOGIN_CONFIG.password) {
+                isLogin = true;
+                updateLoginBtn();
+                modal.remove();
+                syncAllLanguage(); // 同步语言
+            } else {
+                alert("账号或密码错误");
+            }
+        };
+        syncAllLanguage();
+    }
+
+    // 更新登录按钮文字 → 已登录
+    function updateLoginBtn() {
+        const btn = document.querySelector('[data-page="login"]');
+        if (!btn) return;
+        const zh = btn.querySelector('[data-lang="zh"]');
+        const en = btn.querySelector('[data-lang="en"]');
+        if (isLogin) {
+            zh.textContent = "已登录";
+            en.textContent = "Logged In";
+            en.classList.add("text-sm");
+            btn.classList.add("opacity-70", "cursor-not-allowed");
+            btn.onclick = null;
+        }
+    }
+
+    // 页面一打开就弹出登录
+    window.addEventListener("DOMContentLoaded", () => {
+        setTimeout(() => {
+            openLoginModal();
+        }, 500);
+    });
+
+    // 绑定登录按钮
+    document.querySelector('[data-page="login"]').addEventListener("click", () => {
+        if (!isLogin) openLoginModal();
+    });
+    // ==========================================
+    // 页面路由系统（单页切换，支持返回）
+    // ==========================================
+    // ==========================================
+    // 人工客服页面（仅右侧按钮可打开，左侧菜单不绑定）
+    // 结构：左聊天 + 右电话表 | 带返回 | 可发消息 | 主题统一
+    // 完全符合原有架构 ｜ 无侵入
+    // ==========================================
+    const servicePage = {
+        page: null,
+        chatBox: null,
+        input: null
+    };
+
+    // 打开人工客服页面
+    function openHumanServicePage() {
+        if (!servicePage.page) {
+            createHumanServicePage();
+        }
+        document.querySelector("main").classList.add("hidden");
+        servicePage.page.classList.remove("hidden");
+        syncServicePageLanguage();
+    }
+
+    // 返回主页
+    function backToMainPage() {
+        document.querySelector("main").classList.remove("hidden");
+        if (servicePage.page) servicePage.page.classList.add("hidden");
+    }
+
+    // 创建页面（只执行一次）
+    function createHumanServicePage() {
+        const wrap = document.createElement("div");
+        wrap.className = "hidden container mx-auto px-4 py-6";
+        // 👇 替换这里的 wrap.innerHTML 内容 👇
+        wrap.innerHTML = `
+  <!-- 左下角固定返回按钮 -->
+  <div class="fixed bottom-6 left-6 z-50">
+    <button id="backBtn" class="btn-gradient px-5 py-3 rounded-full shadow-lg flex items-center gap-2">
+      <i class="fa fa-arrow-left"></i>
+      <span data-lang="zh">返回</span>
+      <span data-lang="en" class="hidden">Back</span>
+    </button>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- 左侧：人工聊天 -->
+    <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm p-6">
+      <h2 class="text-lg font-bold mb-4" data-lang="zh">💬 人工客服在线</h2>
+      <h2 class="text-lg font-bold mb-4 hidden" data-lang="en">Human Support</h2>
+
+      <div id="humanChatBox" class="h-[400px] bg-neutral rounded-lg p-4 overflow-y-auto mb-4">
+        <div class="flex gap-3 mb-4">
+          <div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+            <i class="fa fa-user text-primary"></i>
+          </div>
+          <div class="bg-primary/10 px-4 py-2 rounded-2xl">
+            <span data-lang="zh">您好，人工客服为您服务</span>
+            <span data-lang="en" class="hidden">Hello, how can I help?</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <input
+          id="humanMsgInput"
+          placeholder="输入消息..."
+          class="flex-1 px-4 py-2 rounded-lg border outline-none"
+          data-lang-placeholder='{"zh":"输入消息...","en":"Type a message..."}'
+        >
+        <button id="humanSendBtn" class="btn-gradient px-5">
+          <span data-lang="zh">发送</span>
+          <span data-lang="en" class="hidden">Send</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 右侧：6个部门电话表 -->
+    <div class="space-y-3">
+    <div class="p-3 border rounded-lg">
+        <div class="font-medium" data-lang="zh">客服中心-钟先生</div>
+        <div class="font-medium hidden" data-lang="en">Support Center</div>
+        <div class="text-primary font-bold mt-1">400 - 1234 - 5678</div>
+    </div>
+    <div class="p-3 border rounded-lg">
+        <div class="font-medium" data-lang="zh">订单服务-胡先生</div>
+        <div class="font-medium hidden" data-lang="en">Order Service</div>
+        <div class="text-primary font-bold mt-1">400 - 1234 - 5679</div>
+    </div>
+    <div class="p-3 border rounded-lg">
+        <div class="font-medium" data-lang="zh">物流查询-李先生</div>
+        <div class="font-medium hidden" data-lang="en">Logistics</div>
+        <div class="text-primary font-bold mt-1">400 - 1234 - 5680</div>
+    </div>
+    <div class="p-3 border rounded-lg">
+        <div class="font-medium" data-lang="zh">投诉建议-王先生</div>
+        <div class="font-medium hidden" data-lang="en">Feedback</div>
+        <div class="text-primary font-bold mt-1">400 - 1234 - 5681</div>
+    </div>
+    <div class="p-3 border rounded-lg">
+        <div class="font-medium" data-lang="zh">商户合作-杨先生</div>
+        <div class="font-medium hidden" data-lang="en">Business</div>
+        <div class="text-primary font-bold mt-1">400 - 1234 - 5682</div>
+    </div>
+    <div class="p-3 border rounded-lg">
+        <div class="font-medium" data-lang="zh">技术支持-齐先生</div>
+        <div class="font-medium hidden" data-lang="en">Tech Support</div>
+        <div class="text-primary font-bold mt-1">400 - 1234 - 5683</div>
+    </div>
+</div>
+  </div>
+`;
+
+        document.body.appendChild(wrap);
+        servicePage.page = wrap;
+        servicePage.chatBox = wrap.querySelector("#humanChatBox");
+        servicePage.input = wrap.querySelector("#humanMsgInput");
+
+        // 返回
+        wrap.querySelector("#backBtn").addEventListener("click", backToMainPage);
+
+        // 发送消息
+        wrap.querySelector("#humanSendBtn").addEventListener("click", sendHumanMessage);
+        servicePage.input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") sendHumanMessage();
+        });
+    }
+
+    // 发送消息（可正常发送）
+    function sendHumanMessage() {
+        const text = servicePage.input.value.trim();
+        if (!text) return;
+
+        // 用户消息
+        servicePage.chatBox.innerHTML += `
+    <div class="flex justify-end gap-3 mb-4">
+      <div class="bg-primary text-white px-4 py-2 rounded-2xl">${text}</div>
+      <div class="w-8 h-8 rounded-full bg-gray flex items-center justify-center">
+        <i class="fa fa-user text-white"></i>
+      </div>
+    </div>
+  `;
+
+        servicePage.input.value = "";
+        servicePage.chatBox.scrollTop = servicePage.chatBox.scrollHeight;
+
+        // 客服回复
+        setTimeout(() => {
+            servicePage.chatBox.innerHTML += `
+      <div class="flex gap-3 mb-4">
+        <div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+          <i class="fa fa-user text-primary"></i>
+        </div>
+        <div class="bg-primary/10 px-4 py-2 rounded-2xl">已收到您的消息，我们会尽快回复您</div>
+      </div>
+    `;
+            servicePage.chatBox.scrollTop = servicePage.chatBox.scrollHeight;
+        }, 800);
+    }
+
+    // 同步语言
+    function syncServicePageLanguage() {
+        if (!servicePage.page) return;
+        servicePage.page.querySelectorAll("[data-lang]").forEach(el => {
+            el.classList.toggle("hidden", el.getAttribute("data-lang") !== (isChinese ? "zh" : "en"));
+        });
+        const input = servicePage.page.querySelector("[data-lang-placeholder]");
+        if (input) {
+            const m = JSON.parse(input.getAttribute("data-lang-placeholder"));
+            input.placeholder = isChinese ? m.zh : m.en;
+        }
+    }
+
+    // 仅绑定右侧按钮
+    document.querySelector('[data-page="contact-service"]').addEventListener("click", openHumanServicePage);
+</script>
+</body>
+</html>
